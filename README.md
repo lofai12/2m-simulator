@@ -488,6 +488,6 @@ These are development directions, not claims of currently implemented functional
 
 A simulation of the work behind keeping an office running.
 
-Developed by **Rafi**.
+Developed by **lofi-rafi**.
 
 </p>
