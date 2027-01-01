@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="pillowfort:mobile-ready" content="landscape">
+  <title>2M Simulator: Makasih Mas — Simulator Karier IT Support 3D</title>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/",
+      "@dimforge/rapier3d-compat": "https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/dist/rapier.mjs"
+    }
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Title / Start Gate Overlay -->
+  <div id="title-overlay" class="overlay-screen" data-gate="loading">
+    <div class="title-card">
+      <div class="title-badge" id="title-badge">PT NUSANTARA DIGITAL CORP • OPERASIONAL IT v2.0</div>
+      <h1 class="title-main" id="title-main">2M SIMULATOR</h1>
+      <p class="title-sub" id="title-sub">SIMULATOR KARIER IT SUPPORT KANTOR 3D</p>
+      <div class="lang-picker" role="group" aria-label="Bahasa / Language">
+        <button type="button" class="lang-pill active" data-lang-pick="id">ID</button>
+        <button type="button" class="lang-pill" data-lang-pick="en">EN</button>
+        <button type="button" class="lang-pill" data-lang-pick="ja">日本語</button>
+        <button type="button" class="lang-pill" data-lang-pick="zh">中文</button>
+      </div>
+      <div class="title-brief">
+        <div class="brief-item"><span class="brief-dot teal"></span><span id="brief-1">Semua laporan gangguan masuk lewat komputer ServiceDesk Pro di Workstation IT</span></div>
+        <div class="brief-item"><span class="brief-dot green"></span><span id="brief-2">Diagnosa PC, printer, jaringan LAN, akun AD, software &amp; AC secara realistis</span></div>
+        <div class="brief-item"><span class="brief-dot amber"></span><span id="brief-3">Kelola jam kerja kantor, deadline SLA, dan 20 karyawan aktif untuk naik jabatan</span></div>
+      </div>
+      <div class="title-controls-hint" id="title-controls-hint">
+        WASD Jalan • Shift Lari • Mouse Lihat • E Interaksi • Tab Karier • ESC Tutup Panel
+      </div>
+      <div class="title-loading-wrap" id="title-loading-wrap">
+        <div class="title-loading-bar"><div class="title-loading-fill" id="title-loading-fill" style="width:18%"></div></div>
+        <div class="title-loading-status" id="title-loading-status">MEMUAT KANTOR 3D...</div>
+      </div>
+      <div class="title-cta-row">
+        <button id="btn-start" class="btn-primary btn-start-cta" aria-label="Start Game" disabled>MEMUAT KANTOR...</button>
+      </div>
+      <div class="title-sub-actions">
+        <button id="btn-title-lab" class="btn-secondary title-sub-btn title-lab-btn" type="button" aria-label="Staging Lab">LAB STAGING</button>
+        <button id="btn-title-tutorial" class="btn-secondary title-sub-btn" type="button" aria-label="Panduan">PANDUAN</button>
+        <button id="btn-title-graphics" class="btn-secondary title-sub-btn" type="button" aria-label="Grafis">GRAFIS</button>
+        <button id="btn-title-credits" class="btn-secondary title-sub-btn" type="button" aria-label="Kredit">KREDIT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Gameplay HUD -->
+  <div id="hud-root" class="hud-root hidden">
+    <!-- Top Bar: Career Rank, Office Clock, Active Objective & Quick Actions -->
+    <div class="hud-top">
+      <div class="hud-card hud-career" id="hud-career-btn" title="Buka Dashboard Karier (Tab)">
+        <div class="hud-label" id="hud-role-label">JABATAN &amp; REPUTASI</div>
+        <div class="hud-career-row">
+          <span id="hud-rank" class="hud-rank">Magang IT Support</span>
+          <span id="hud-rep" class="hud-rep">50 REP</span>
+        </div>
+        <div class="rep-bar-track"><div id="hud-rep-fill" class="rep-bar-fill" style="width:50%"></div></div>
+      </div>
+
+      <div class="hud-card hud-clock" id="hud-clock-card">
+        <div class="hud-clock-head">
+          <div class="hud-label" id="hud-clock-label">JAM KANTOR</div>
+          <span id="hud-day-vibe" class="hud-day-vibe">H1 • Ritme Santai</span>
+        </div>
+        <div class="hud-clock-row">
+          <span id="hud-clock-time" class="hud-clock-time">08:00</span>
+          <span id="hud-clock-phase" class="hud-clock-phase">Jam Kerja Pagi</span>
+        </div>
+        <div id="hud-inbox-pill" class="hud-inbox-pill">TIKET MASUK: 0</div>
+      </div>
+
+      <div class="hud-card hud-objective" id="hud-objective-card">
+        <div class="hud-label" id="hud-room-name">RUANG IT SUPPORT</div>
+        <div id="hud-objective-text" class="hud-objective-text">Buka Workstation IT untuk melihat tiket masuk (tekan E)</div>
+      </div>
+
+      <div class="hud-top-actions">
+        <button id="hud-btn-phone" class="hud-icon-btn hud-phone-btn" type="button" aria-label="Ponsel Kerja" aria-expanded="false">
+          <svg class="phone-svg-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="6" y="2" width="12" height="20" rx="2.5" />
+            <line x1="10" y1="18" x2="14" y2="18" />
+          </svg>
+          <span id="hud-phone-label">HP [P]</span>
+          <span id="hud-phone-badge" class="phone-badge hidden">0</span>
+        </button>
+        <button id="hud-btn-lang" class="hud-icon-btn" type="button" aria-label="Bahasa">BAHASA: ID</button>
+        <button id="hud-btn-graphics" class="hud-icon-btn" type="button" aria-label="Grafis">GRAFIS</button>
+        <button id="hud-btn-career" class="hud-icon-btn" type="button" aria-label="Karier">KARIER</button>
+        <button id="hud-btn-mute" class="hud-icon-btn" type="button" aria-label="Audio">AUDIO ON</button>
+        <button id="hud-btn-pause" class="hud-icon-btn hud-pause-btn" type="button" aria-label="Menu">MENU</button>
+      </div>
+    </div>
+
+    <!-- Non-blocking Smartphone Notification Popups -->
+    <div id="phone-toast-container" class="phone-toast-container" aria-live="polite"></div>
+
+    <!-- Center Crosshair & Contextual Prompt -->
+    <div class="crosshair-wrap">
+      <div id="crosshair" class="crosshair"></div>
+      <div id="interact-prompt" class="interact-prompt hidden">
+        <span class="prompt-key" id="prompt-key">E</span>
+        <span class="prompt-text" id="prompt-text">Periksa</span>
+      </div>
+    </div>
+
+    <!-- Pointer Lock Resume Hint (Desktop) -->
+    <div id="pointer-hint" class="pointer-hint hidden">Klik di mana saja untuk mengunci kamera mouse • ESC untuk melepas</div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Mobile Controls Layer -->
+    <div id="mobile-controls" class="mobile-controls hidden">
+      <div id="mobile-joystick-zone" class="mobile-joystick-zone" aria-label="Move Joystick">
+        <div class="joystick-base">
+          <span class="joystick-ring" aria-hidden="true"></span>
+          <div id="joystick-knob" class="joystick-knob"></div>
+        </div>
+      </div>
+      <div id="mobile-look-zone" class="mobile-look-zone" aria-label="Camera Look Area"></div>
+      <div class="mobile-action-cluster">
+        <div class="mobile-sub-actions">
+          <button id="mobile-center-cam-btn" class="mobile-cam-btn" type="button" aria-label="Luruskan Kamera" title="Luruskan Kamera">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <line x1="12" y1="2" x2="12" y2="6" />
+              <line x1="12" y1="18" x2="12" y2="22" />
+              <line x1="2" y1="12" x2="6" y2="12" />
+              <line x1="18" y1="12" x2="22" y2="12" />
+            </svg>
+          </button>
+          <button id="mobile-sprint-btn" class="mobile-sprint-btn" type="button" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+            <span id="mobile-sprint-label">LARI</span>
+          </button>
+        </div>
+        <button id="mobile-interact-btn" class="mobile-interact-btn" type="button" disabled>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2" />
+            <path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v6" />
+            <path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8" />
+            <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
+          </svg>
+          <span id="mobile-interact-label">INTERAKSI</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Smartphone Notification Drawer -->
+  <div id="phone-drawer-backdrop" class="phone-drawer-backdrop hidden">
+    <aside id="phone-drawer" class="phone-drawer" role="dialog" aria-modal="true" aria-labelledby="phone-drawer-title">
+      <div class="phone-status-bar">
+        <span id="phone-status-time" class="phone-status-time">08:30</span>
+        <span class="phone-notch" aria-hidden="true"></span>
+        <span class="phone-status-icons" aria-hidden="true">5G • 94%</span>
+      </div>
+      <div class="phone-drawer-header">
+        <div>
+          <h2 id="phone-drawer-title" class="phone-drawer-title">Ponsel Kerja IT</h2>
+          <div id="phone-drawer-subtitle" class="phone-drawer-subtitle">NOTIFIKASI VIP &amp; KOMPLAIN MANAJER</div>
+        </div>
+        <button id="phone-drawer-close" class="modal-close-btn" type="button">ESC / TUTUP</button>
+      </div>
+      <div id="phone-filter-tabs" class="phone-filter-tabs" role="tablist"></div>
+      <div id="phone-log-list" class="phone-log-list"></div>
+      <div class="phone-drawer-footer">
+        <button id="phone-clear-btn" class="btn-secondary phone-clear-btn" type="button">Hapus Riwayat</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Modal Containers (Ticket Desk, Multi-Device UI, NPC Dialogue, Career) -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div id="modal-panel" class="modal-panel" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <!-- Portrait Orientation Guidance Overlay (Landscape-First Mobile) -->
+  <div id="portrait-rotate-overlay" class="portrait-rotate-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="rotate-title">
+    <div class="portrait-rotate-card">
+      <div class="rotate-visual" aria-hidden="true">
+        <svg class="rotate-phone-svg" viewBox="0 0 84 84" width="76" height="76" fill="none">
+          <rect class="rotate-phone-outline" x="24" y="12" width="36" height="60" rx="6" stroke="#2dd4bf" stroke-width="2.6" fill="rgba(20,184,166,0.12)" />
+          <line x1="37" y1="64" x2="47" y2="64" stroke="#2dd4bf" stroke-width="2.4" stroke-linecap="round" />
+          <path class="rotate-arrow" d="M68 32 A26 26 0 0 1 54 66" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" fill="none" />
+          <polyline class="rotate-arrow" points="58,61 53,66 59,69" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+        </svg>
+      </div>
+      <h2 id="rotate-title" class="rotate-title">Putar Perangkat ke Mode Landscape</h2>
+      <p id="rotate-desc" class="rotate-desc">2M Simulator paling nyaman dimainkan secara horizontal agar lingkungan 3D, kontrol sentuh, dan NusaOS Workstation tampil penuh.</p>
+      <div id="rotate-hint" class="rotate-hint">MODE HORIZONTAL (LANDSCAPE) DISARANKAN</div>
+      <div class="rotate-actions">
+        <button id="btn-rotate-lock" class="btn-primary rotate-btn" type="button">Coba Mode Landscape</button>
+        <button id="btn-rotate-continue" class="btn-secondary rotate-btn" type="button">Lanjutkan Sementara</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="dist/bundle.js"></script>
+</body>
+</html>
